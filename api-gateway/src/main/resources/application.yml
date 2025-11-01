@@ -1,0 +1,34 @@
+server:
+  port: 8081
+
+auth:
+  protected-paths: "/file,/delete,/get,/put,/list"
+
+
+rabbitmq:
+  queue:
+    request: token-request
+
+
+
+spring:
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth
+              uri: ${AUTH_URI:http://localhost:8082}
+              predicates:
+                - Path=/login,/logout,/reg
+            - id: file
+              uri: ${FILE_URI:http://localhost:8083}
+              predicates:
+                - Path=/file,/delete,/get,/put,/list

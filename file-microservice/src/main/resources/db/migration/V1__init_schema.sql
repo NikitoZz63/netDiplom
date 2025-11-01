@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS files (
+    id BIGSERIAL PRIMARY KEY,
+    filename VARCHAR(255) NOT NULL,
+    safename VARCHAR(255) NOT NULL,
+    filepath VARCHAR(512) NOT NULL,
+    size BIGINT NOT NULL,
+    user_id BIGINT NOT NULL
+);

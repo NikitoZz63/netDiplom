@@ -1,0 +1,6 @@
+rootProject.name = 'netology-diplom-backend'
+
+include("auth-microservice")
+include("api-gateway")
+include("file-microservice")
+include("token-contract")
