@@ -22,13 +22,11 @@ public interface FileRepository extends JpaRepository<FileEntity, Long> {
 
     FileEntity findFileEntitiesByUserIdAndFilename(Long userId, String filename);
 
-    @Query("select new ru.netology.filemicroservice.dto.FileInfoDto(f.filename, f.size)" +
-            " from FileEntity f where f.userId = :userId")
-    List<FileInfoDto> findAllFileNameAndSize(@Param("userId") Long userId);
+    @Query("select f from FileEntity f where f.userId = :userId")
+    List<FileEntity> findAllFileNameAndSize(@Param("userId") Long userId);
 
-    @Query("select new ru.netology.filemicroservice.dto.FileInfoDto(f.filename, f.size)" +
-            " from FileEntity f where f.userId = :userId")
-    List<FileInfoDto> findLimitFileNameAndSize(@Param("userId") Long userId, Pageable pageable);
+    @Query("select f from FileEntity f where f.userId = :userId")
+    List<FileEntity> findLimitFileNameAndSize(@Param("userId") Long userId, Pageable pageable);
 
 
 }

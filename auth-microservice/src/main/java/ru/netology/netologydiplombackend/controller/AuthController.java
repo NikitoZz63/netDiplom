@@ -1,6 +1,7 @@
 package ru.netology.netologydiplombackend.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +14,7 @@ import ru.netology.netologydiplombackend.entity.UserEntity;
 import ru.netology.netologydiplombackend.repository.UserRepository;
 import ru.netology.netologydiplombackend.service.AuthService;
 
+@Slf4j
 @RequiredArgsConstructor
 @RestController
 public class AuthController {
@@ -26,6 +28,7 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest authRequest) {
         String token = service.login(authRequest);
 
+        log.info("success login");
         return ResponseEntity.ok(new AuthResponse(token));
     }
 
@@ -33,6 +36,8 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader("auth-token") String token) {
         service.logout(token);
+
+        log.info("Success logout");
         return ResponseEntity.ok("Success logout");
     }
 

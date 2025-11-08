@@ -23,7 +23,7 @@ public class FileStorageService {
     private String uploadDir;
 
     public Map<String, String> saveFile(Long userId, MultipartFile file) throws IOException {
-        if (file.isEmpty()) throw new IllegalArgumentException("Файл пустой");
+        if (file.isEmpty()) throw new IllegalArgumentException("File empty");
 
         String ext = FilenameUtils.getExtension(file.getOriginalFilename());
         String safeName = UUID.randomUUID() + "." + ext;
@@ -32,7 +32,7 @@ public class FileStorageService {
         Path filePath = folder.resolve(safeName).toAbsolutePath();
 
         if (!Files.isWritable(folder)) {
-            throw new IOException("Нет прав на запись в каталог: " + folder.toAbsolutePath());
+            throw new IOException("No rights to write to the folder: " + folder.toAbsolutePath());
         }
 
         file.transferTo(filePath.toFile());

@@ -1,10 +1,13 @@
 package ru.netology.filemicroservice.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import ru.netology.filemicroservice.dto.FileDownloadDto;
 import ru.netology.filemicroservice.dto.FileInfoDto;
@@ -17,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileService {
@@ -44,12 +48,21 @@ public class FileService {
     @Transactional
     public void delete(Long userId, String fileName) throws IOException {
         String safeName = repository.findSafeNameByUserIdAndFilename(userId, fileName);
-        if (safeName != null) {
-            fileStorageService.deleteFile(userId, safeName);
-            repository.deleteByUserIdAndFilename(userId, fileName);
-        } else {
+        if (safeName == null) {
             throw new IllegalArgumentException("Safe name not found");
         }
+        repository.deleteByUserIdAndFilename(userId, fileName);
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    fileStorageService.deleteFile(userId, safeName);
+                } catch (IOException e) {
+                    log.error("Error when deleting a file after a commit: {}", safeName, e);
+                }
+            }
+        });
     }
 
     public FileDownloadDto download(Long userId, String fileName) throws IOException {
@@ -68,8 +81,6 @@ public class FileService {
 
     public void editFileName(Long userId, String fileName, String newFileName) {
         FileEntity fileEntity = repository.findFileEntitiesByUserIdAndFilename(userId, fileName);
-        System.out.println("fileEntity = " + fileEntity);
-
         if (fileEntity == null) {
             throw new IllegalArgumentException("Filename not found");
         }
@@ -78,9 +89,9 @@ public class FileService {
         repository.save(fileEntity);
     }
 
-    public List<FileInfoDto> getAllFiles(Long userId, Integer limit) {
+    public List<FileEntity> getAllFiles(Long userId, Integer limit) {
         if (limit == null) {
-            List<FileInfoDto> result = repository.findAllFileNameAndSize(userId);
+            List<FileEntity> result = repository.findAllFileNameAndSize(userId);
             if (result == null) {
                 throw new IllegalStateException("Unexpected repository result");
             }
@@ -90,7 +101,7 @@ public class FileService {
         }
 
         org.springframework.data.domain.Pageable pageable = PageRequest.of(0, limit);
-        List<FileInfoDto> result = repository.findLimitFileNameAndSize(userId, pageable);
+        List<FileEntity> result = repository.findLimitFileNameAndSize(userId, pageable);
         if (result == null) {
             throw new IllegalStateException("Unexpected repository result");
         }
